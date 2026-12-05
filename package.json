@@ -1,6 +1,6 @@
 {
   "name": "compass",
-  "version": "1.1.6",
+  "version": "1.1.8",
   "description": "Browser-local notes, tasks, bookmarks and snippets with scoped WebMCP tools.",
   "private": true,
   "engines": {
@@ -24,13 +24,13 @@
     "@base-ui/react": "1.9.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "dexie": "4.2.1",
+    "dexie": "4.4.7",
     "lucide-react": "1.31.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "react-server-dom-webpack": "19.2.9",
     "tailwind-merge": "3.6.0",
-    "zod": "4.6.6"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.62.3",
@@ -41,17 +41,17 @@
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "6.1.1",
+    "@vitejs/plugin-react": "6.3.0",
     "@vitejs/plugin-rsc": "0.5.34",
-    "fake-indexeddb": "6.2.7",
+    "fake-indexeddb": "6.2.8",
     "oxfmt": "0.61.0",
     "oxlint": "1.76.0",
-    "oxlint-tsgolint": "7.0.2006",
+    "oxlint-tsgolint": "7.0.2009",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vinext": "1.0.0",
-    "vite": "8.3.7",
-    "vitest": "4.1.12",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
     "wrangler": "4.145.0"
   },
   "license": "MIT",
