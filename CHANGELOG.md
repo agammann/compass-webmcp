@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.8
+
+2026-11-16
+
+- Bypass server-render caching through the root layout and require private browser revalidation for document and RSC responses, reducing stale references to client bundles from an older deployment while preserving browser memory restoration where supported.
+- Add production-Worker checks for repeated GET and HEAD document responses, RSC responses, referenced client asset status/type/content, and missing-asset 404 behavior.
+- Document live delivery acceptance and recovery without clearing browser data. This cache-policy change does not establish or claim to eliminate the cause of the earlier transient hosted asset mismatch.
+- Preserve client asset caching, the browser workspace, IndexedDB name, version 1 backups and ten WebMCP tool contracts. Existing releases remain immutable.
+
+## 1.1.7
+
+2026-11-16
+
+- Publish the current tested Tailwind/PostCSS 4.3.5 and TypeScript 7.0.2 toolchain with its frozen lockfile.
+- Include the pinned CI action updates, verified artifact roundtrip and published-release preservation check in the source delivery.
+- Point installation and recovery guidance to this matching source release; retain the workspace, IndexedDB name, version 1 backups and ten WebMCP tool contracts.
+
 ## 1.1.6
 
 2026-11-12
