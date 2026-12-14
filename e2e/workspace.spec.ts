@@ -146,10 +146,9 @@ test('own workspace: all four types edit, task state, named links, Pack and relo
   await nav(page, 'Context Packs');
   await page.getByRole('button', { name: 'Create Pack', exact: true }).click();
   await page.getByLabel('Pack name').fill('Selected notes');
-  await page
-    .getByRole('dialog')
-    .getByLabel('Description')
-    .fill('Only one note.');
+  await expect(page.getByRole('dialog').getByLabel('Description')).toHaveValue(
+    '',
+  );
   await page
     .getByRole('dialog')
     .getByRole('checkbox', { name: /Updated note/ })
@@ -158,14 +157,19 @@ test('own workspace: all four types edit, task state, named links, Pack and relo
     .getByRole('dialog')
     .getByRole('button', { name: 'Create Pack', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Activate', exact: true }).click();
+  const pack = page.getByRole('article').filter({ hasText: 'Selected notes' });
+  await expect(
+    pack.getByText('1 accessible item', { exact: true }),
+  ).toBeVisible();
+  await expect(pack.getByText('Active', { exact: true })).toHaveCount(0);
+  await pack.getByRole('button', { name: 'Activate', exact: true }).click();
   await expect(page.getByText('Active', { exact: true })).toBeVisible();
   await page.reload();
   await expect(
     page.getByRole('heading', { name: 'Selected notes', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText('1 accessible items', { exact: true }),
+    page.getByText('1 accessible item', { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Updated bookmark', exact: true }),
@@ -264,6 +268,33 @@ test('same-origin tabs update and stale editors cannot overwrite newer content',
   await expect(
     second.getByRole('switch', { name: 'Allow write' }),
   ).not.toBeChecked();
+});
+
+test('mobile Pack counts use the correct singular and plural', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page
+    .getByRole('navigation', { name: 'Mobile navigation' })
+    .getByRole('button', { name: 'Context Packs' })
+    .click();
+  for (const [count, label] of [
+    '0 accessible items',
+    '1 accessible item',
+    '2 accessible items',
+  ].entries()) {
+    await page
+      .getByRole('button', { name: 'Create Pack', exact: true })
+      .click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Pack name').fill(`Sample ${count}`);
+    for (let i = 0; i < count; i++)
+      await dialog.locator('input[name="itemIds"]').nth(i).check();
+    await dialog.getByRole('button', { name: 'Create Pack' }).click();
+    await expect(page.getByText(label, { exact: true })).toBeVisible();
+  }
 });
 
 test('mobile navigation, scoped Pack form and ordinary-browser use', async ({

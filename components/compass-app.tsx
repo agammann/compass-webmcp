@@ -702,6 +702,10 @@ function Sidebar({
   );
 }
 
+function accessibleItemCount(count: number) {
+  return `${count} accessible item${count === 1 ? '' : 's'}`;
+}
+
 function Dashboard({
   snapshot,
   activeSpace,
@@ -768,7 +772,7 @@ function Dashboard({
                   variant="outline"
                   className="border-white/10 bg-white/5 text-slate-300"
                 >
-                  {accessibleItems.length} accessible items
+                  {accessibleItemCount(accessibleItems.length)}
                 </Badge>
               </div>
               <p className="mt-1.5 text-sm leading-5 text-slate-400">
@@ -1046,7 +1050,7 @@ function PacksView({
                 </div>
                 <div className="mt-4 flex items-center justify-between">
                   <span className="text-xs text-slate-500">
-                    {count} accessible items
+                    {accessibleItemCount(count)}
                   </span>
                   {pack.id !== activePack?.id && (
                     <Button
@@ -1312,7 +1316,8 @@ function AgentRail({
           <div className="mt-1 flex justify-between text-xs">
             <span>{activePack?.name ?? 'None'}</span>
             <span className="font-mono text-[10px] text-slate-500">
-              {accessibleItems.length} items
+              {accessibleItems.length}{' '}
+              {accessibleItems.length === 1 ? 'item' : 'items'}
             </span>
           </div>
         </div>
@@ -1767,13 +1772,12 @@ function PackDialog({
         <Field label="Pack name">
           <Input name="name" required maxLength={160} />
         </Field>
-        <Field label="Description">
+        <Field label="Description (optional)">
           <textarea
             name="description"
             className="control"
             rows={3}
             maxLength={1000}
-            required
           />
         </Field>
         <fieldset>
