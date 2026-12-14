@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.9
+
+2026-12-14
+
+- Allow blank Pack descriptions and use the correct singular and plural forms for accessible item counts.
+- Include Chrome 159 in the native WebMCP test harness after all four cases passed on Chrome 159.0.8154.58.
+
 ## 1.1.8
 
 2026-11-16
