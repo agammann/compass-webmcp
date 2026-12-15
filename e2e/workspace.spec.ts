@@ -270,6 +270,22 @@ test('same-origin tabs update and stale editors cannot overwrite newer content',
   ).not.toBeChecked();
 });
 
+test('sample workspace stays usable without browser WebMCP', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const target of [document, navigator]) {
+      Object.defineProperty(target, 'modelContext', { value: undefined });
+    }
+  });
+  await ready(page);
+  await expect(page.getByText('WebMCP unavailable', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Agent tools need a browser with WebMCP support/)).toContainText(
+    'explore the fictional Atlas workspace',
+  );
+  await nav(page, 'Context Packs');
+  await expect(page.getByRole('button', { name: 'Create Pack' })).toBeVisible();
+  await expect(page.getByText('View 0 exposed tools')).toBeVisible();
+});
+
 test('mobile Pack counts use the correct singular and plural', async ({
   page,
 }) => {

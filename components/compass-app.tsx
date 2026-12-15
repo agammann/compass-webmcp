@@ -410,6 +410,13 @@ export function CompassApp() {
           ))}
         </nav>
       )}
+      {!webmcp.supported && snapshot.items.some((item) => item.createdBy === 'demo') && (
+        <p className="border-b border-white/8 bg-cyan-300/5 px-4 py-2 text-sm text-slate-300 sm:text-right lg:px-6">
+          <strong className="sm:hidden">WebMCP unavailable. </strong>
+          Agent tools need a browser with WebMCP support. You can still explore
+          the fictional Atlas workspace and create Context Packs here.
+        </p>
+      )}
       {webmcp.error && (
         <p role="alert" className="p-3 text-amber-200">
           {webmcp.error} Reload to retry registration.
