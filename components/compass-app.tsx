@@ -62,10 +62,12 @@ import {
   activatePack,
   clearAllLocalData,
   completeTask,
+  createAtlasExample,
   createItem,
   createPack,
   createSpace,
   exportWorkspace,
+  getAtlasExample,
   getOrInitializeDemoSnapshot,
   importWorkspace,
   linkItems,
@@ -478,6 +480,11 @@ export function CompassApp() {
                   );
                 }}
                 onCreate={() => setDialog('pack')}
+                onExample={() => {
+                  void createAtlasExample()
+                    .then(() => flash('Example Pack created. It is inactive.'))
+                    .catch((error: Error) => flash(error.message));
+                }}
               />
             )}
             {view === 'activity' && (
@@ -1006,12 +1013,15 @@ function PacksView({
   activePack,
   onActivate,
   onCreate,
+  onExample,
 }: {
   snapshot: WorkspaceSnapshot;
   activePack?: ContextPack;
   onActivate: (id: string) => void;
   onCreate: () => void;
+  onExample: () => void;
 }) {
+  const example = getAtlasExample(snapshot);
   return (
     <>
       <Heading
@@ -1024,6 +1034,31 @@ function PacksView({
           </Button>
         }
       />
+      {example && (
+        <section className="mt-6 rounded-2xl border border-cyan-300/15 bg-cyan-300/5 p-5">
+          <h2 className="text-sm font-semibold">
+            Example Pack · {example.name}
+          </h2>
+          <div id="example-scope">
+            <p className="mt-2 text-sm text-slate-300">
+              {example.description}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              This fictional Pack starts inactive and leaves WebMCP unchanged.
+              After activation, Agent Access still limits reads and writes.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3"
+            aria-describedby="example-scope"
+            onClick={onExample}
+          >
+            <Sparkles /> Create example Pack
+          </Button>
+        </section>
+      )}
       {snapshot.packs.length ? (
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           {snapshot.packs.map((pack) => {

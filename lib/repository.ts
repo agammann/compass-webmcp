@@ -369,6 +369,43 @@ export async function renameSpace(id: string, name: string) {
   });
 }
 
+export function getAtlasExample(snapshot: WorkspaceSnapshot) {
+  const name = 'Atlas accessibility';
+  const itemIds = ['note-accessibility', 'task-a11y'];
+  const items = demoItems.filter((item) => itemIds.includes(item.id));
+  const atlas = demoSpaces.find((space) => space.id === 'space-atlas');
+  if (
+    snapshot.packs.some((pack) => pack.name === name) ||
+    !atlas ||
+    !sameRecord(snapshot.spaces.find((space) => space.id === atlas.id), atlas) ||
+    items.length !== itemIds.length ||
+    items.some(
+      (item) =>
+        !snapshot.settings?.permissions.allowedTypes[item.type] ||
+        !sameRecord(snapshot.items.find((entry) => entry.id === item.id), item),
+    )
+  )
+    return;
+
+  const titles = items.map((item) => `“${item.title}” (${item.type})`);
+  return {
+    name,
+    description: `Only ${titles.join(' and ')} from Project Atlas, including future edits. No whole Spaces.`,
+    spaceIds: [],
+    itemIds,
+    allowedTypes: items.map((item) => item.type),
+  };
+}
+
+export async function createAtlasExample() {
+  return db.transaction('rw', db.tables, async () => {
+    // Another tab may have edited the sample or created the Pack since preview.
+    const example = getAtlasExample(await getSnapshot());
+    if (!example) throw new Error('The example Pack is no longer available.');
+    return createPack(example, false);
+  });
+}
+
 export async function createPack(
   input: Pick<
     ContextPack,

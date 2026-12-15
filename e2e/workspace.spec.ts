@@ -286,6 +286,31 @@ test('sample workspace stays usable without browser WebMCP', async ({ page }) =>
   await expect(page.getByText('View 0 exposed tools')).toBeVisible();
 });
 
+test('Atlas example previews two items and stays inactive until activated', async ({
+  page,
+}) => {
+  await ready(page);
+  const webmcp = page.getByRole('switch', { name: 'WebMCP enabled' });
+  await webmcp.click();
+  await expect(webmcp).not.toBeChecked();
+  await nav(page, 'Context Packs');
+  const create = page.getByRole('button', { name: 'Create example Pack' });
+  await expect(create).toHaveAccessibleDescription(
+    /Accessibility Review Notes.*note.*Run accessibility audit.*task.*No whole Spaces/,
+  );
+  await create.click();
+  const cards = page.getByRole('article');
+  const pack = cards.filter({ hasText: 'Atlas accessibility' });
+  await expect(pack).toContainText('2 accessible items');
+  await expect(create).toHaveCount(0);
+  await expect(cards.filter({ hasText: 'Atlas Launch' })).toContainText(
+    'Active',
+  );
+  await pack.getByRole('button', { name: 'Activate' }).click();
+  await expect(pack).toContainText('Active');
+  await expect(webmcp).not.toBeChecked();
+});
+
 test('mobile Pack counts use the correct singular and plural', async ({
   page,
 }) => {
