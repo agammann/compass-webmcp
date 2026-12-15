@@ -822,6 +822,11 @@ function Dashboard({
           {visibleItems.length} matching items
         </p>
       </div>
+      <p className="mt-3 rounded-lg border-l-2 border-cyan-300 bg-cyan-300/10 p-3 text-sm text-cyan-100">
+        <strong>Try a tasks-only Pack.</strong> Activate it and your notes
+        still appear here, but an agent with read access can only find
+        permitted tasks in that Pack.
+      </p>
       {visibleItems.length ? (
         <div className="mt-3 grid gap-3 lg:grid-cols-3">
           {visibleItems.slice(0, visibleCount).map((item) => (
