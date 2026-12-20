@@ -159,7 +159,7 @@ test('own workspace: all four types edit, task state, named links, Pack and relo
     .click();
   const pack = page.getByRole('article').filter({ hasText: 'Selected notes' });
   await expect(
-    pack.getByText('1 accessible item', { exact: true }),
+    pack.getByText('1 item included', { exact: true }),
   ).toBeVisible();
   await expect(pack.getByText('Active', { exact: true })).toHaveCount(0);
   await pack.getByRole('button', { name: 'Activate', exact: true }).click();
@@ -169,7 +169,7 @@ test('own workspace: all four types edit, task state, named links, Pack and relo
     page.getByRole('heading', { name: 'Selected notes', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText('1 accessible item', { exact: true }),
+    page.getByText('1 item included', { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Updated bookmark', exact: true }),
@@ -301,7 +301,8 @@ test('Atlas example previews two items and stays inactive until activated', asyn
   await create.click();
   const cards = page.getByRole('article');
   const pack = cards.filter({ hasText: 'Atlas accessibility' });
-  await expect(pack).toContainText('2 accessible items');
+  await expect(pack).toContainText('2 items included');
+  await expect(pack).toContainText('0 readable now');
   await expect(create).toHaveCount(0);
   await expect(cards.filter({ hasText: 'Atlas Launch' })).toContainText(
     'Active',
@@ -309,6 +310,38 @@ test('Atlas example previews two items and stays inactive until activated', asyn
   await pack.getByRole('button', { name: 'Activate' }).click();
   await expect(pack).toContainText('Active');
   await expect(webmcp).not.toBeChecked();
+  await expect(pack).toContainText('0 readable now');
+});
+
+test('Pack membership stays separate from current read permissions', async ({ page }) => {
+  await ready(page);
+  await nav(page, 'Context Packs');
+  await page.getByRole('button', { name: 'Create Pack', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Pack name').fill('Atlas review');
+  await dialog.getByLabel(/Launch Readiness/).check();
+  const preview = dialog.locator('details');
+  await preview.getByText('Preview · 1 item included').click();
+  await dialog.getByLabel('Project Atlas').check();
+  await expect(preview).toContainText('21 items included');
+  await expect(preview).toContainText('Run accessibility audit');
+  await dialog.getByRole('button', { name: 'Create Pack' }).click();
+
+  const card = page.getByRole('article').filter({ hasText: 'Atlas review' });
+  await expect(card).toContainText('0 readable now');
+  await card.getByRole('button', { name: 'Activate' }).click();
+  await expect(card).toContainText('21 readable now');
+  await page.getByRole('button', { name: /^notes$/i }).click();
+  await expect(card).toContainText('21 items included');
+  await expect(card).toContainText('15 readable now');
+  await nav(page, 'Dashboard');
+  const reads = page.getByRole('switch', { name: 'Allow read' });
+  await reads.click();
+  await expect(page.getByText('0 readable now', { exact: true })).toHaveCount(2);
+  await reads.click();
+  await expect(page.getByText('15 readable now', { exact: true })).toHaveCount(2);
+  await page.getByRole('switch', { name: 'WebMCP enabled' }).click();
+  await expect(page.getByText('0 readable now', { exact: true })).toHaveCount(2);
 });
 
 test('mobile Pack counts use the correct singular and plural', async ({
@@ -322,9 +355,9 @@ test('mobile Pack counts use the correct singular and plural', async ({
     .getByRole('button', { name: 'Context Packs' })
     .click();
   for (const [count, label] of [
-    '0 accessible items',
-    '1 accessible item',
-    '2 accessible items',
+    '0 items included',
+    '1 item included',
+    '2 items included',
   ].entries()) {
     await page
       .getByRole('button', { name: 'Create Pack', exact: true })

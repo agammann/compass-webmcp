@@ -79,6 +79,7 @@ import {
   updatePermissions,
   type PermissionPatch,
 } from '@/lib/repository';
+import { assertAgentAccess, itemIsInPack } from '@/lib/permissions';
 import { rankItems } from '@/lib/search';
 import {
   exposedToolInfo,
@@ -213,21 +214,21 @@ export function CompassApp() {
     };
   }, [registrationSettings]);
 
-  const activePack =
-    snapshot?.packs.find((pack) => pack.id === settings?.activePackId) ??
-    snapshot?.packs.find((pack) => pack.active);
+  const activePack = snapshot?.packs.find(
+    (pack) => pack.id === settings?.activePackId,
+  );
   const activeSpace =
     snapshot?.spaces.find((space) => space.id === settings?.activeSpaceId) ??
     snapshot?.spaces[0];
-  const accessibleItems = useMemo(() => {
-    if (!snapshot || !activePack || !settings) return [];
-    return snapshot.items.filter(
-      (item) =>
-        (activePack.spaceIds.includes(item.spaceId) ||
-          activePack.itemIds.includes(item.id)) &&
-        activePack.allowedTypes.includes(item.type) &&
-        settings.permissions.allowedTypes[item.type],
+  const activeCounts = useMemo(() => {
+    if (!snapshot || !activePack) return { included: 0, readable: 0 };
+    const included = snapshot.items.filter((item) =>
+      itemIsInPack(item, activePack),
     );
+    const readable = included.filter(
+      (item) => !assertAgentAccess(settings, activePack, 'read', item.type),
+    );
+    return { included: included.length, readable: readable.length };
   }, [snapshot, activePack, settings]);
   const visibleItems = useMemo(() => {
     if (!snapshot) return [];
@@ -443,7 +444,7 @@ export function CompassApp() {
                 snapshot={snapshot}
                 activeSpace={activeSpace}
                 activePack={activePack}
-                accessibleItems={accessibleItems}
+                activeCounts={activeCounts}
                 visibleItems={visibleItems}
                 openTasks={openTasks}
                 actionsToday={actionsToday}
@@ -474,6 +475,7 @@ export function CompassApp() {
               <PacksView
                 snapshot={snapshot}
                 activePack={activePack}
+                activeCounts={activeCounts}
                 onActivate={(id) => {
                   void activatePack(id).catch((error: Error) =>
                     flash(error.message),
@@ -515,7 +517,7 @@ export function CompassApp() {
         <AgentRail
           snapshot={snapshot}
           activePack={activePack}
-          accessibleItems={accessibleItems}
+          readableCount={activeCounts.readable}
           supported={webmcp.supported}
           registered={webmcp.registered}
           onPermissions={setPermissions}
@@ -716,15 +718,17 @@ function Sidebar({
   );
 }
 
-function accessibleItemCount(count: number) {
-  return `${count} accessible item${count === 1 ? '' : 's'}`;
+type PackCounts = { included: number; readable: number };
+
+function includedItemCount(count: number) {
+  return `${count} item${count === 1 ? '' : 's'} included`;
 }
 
 function Dashboard({
   snapshot,
   activeSpace,
   activePack,
-  accessibleItems,
+  activeCounts,
   visibleItems,
   openTasks,
   actionsToday,
@@ -735,7 +739,7 @@ function Dashboard({
   snapshot: WorkspaceSnapshot;
   activeSpace?: Space;
   activePack?: ContextPack;
-  accessibleItems: PersonalItem[];
+  activeCounts: PackCounts;
   visibleItems: PersonalItem[];
   openTasks: number;
   actionsToday: number;
@@ -756,8 +760,8 @@ function Dashboard({
             {query ? 'Search results' : 'Your workspace'}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            The same live context, controlled by you and available to your
-            agent.
+            The active Pack and Agent Access settings control what your agent
+            can read.
           </p>
         </div>
         <Button
@@ -786,7 +790,7 @@ function Dashboard({
                   variant="outline"
                   className="border-white/10 bg-white/5 text-slate-300"
                 >
-                  {accessibleItemCount(accessibleItems.length)}
+                  {includedItemCount(activeCounts.included)}
                 </Badge>
               </div>
               <p className="mt-1.5 text-sm leading-5 text-slate-400">
@@ -797,7 +801,7 @@ function Dashboard({
           </div>
           <div className="flex gap-2">
             <Badge className="bg-emerald-300/10 text-emerald-200">
-              Read scoped
+              {activeCounts.readable} readable now
             </Badge>
             <Badge className="bg-cyan-300/10 text-cyan-200">Write gated</Badge>
           </div>
@@ -817,7 +821,7 @@ function Dashboard({
         <Metric
           label="Active pack"
           value={activePack?.name.split(' ')[0] ?? 'None'}
-          detail={`${accessibleItems.length} accessible`}
+          detail={`${activeCounts.readable} readable now`}
         />
         <Metric label="Agent actions" value={actionsToday} detail="Today" />
       </div>
@@ -1011,12 +1015,14 @@ function SpacesView({
 function PacksView({
   snapshot,
   activePack,
+  activeCounts,
   onActivate,
   onCreate,
   onExample,
 }: {
   snapshot: WorkspaceSnapshot;
   activePack?: ContextPack;
+  activeCounts: PackCounts;
   onActivate: (id: string) => void;
   onCreate: () => void;
   onExample: () => void;
@@ -1027,7 +1033,7 @@ function PacksView({
       <Heading
         eyebrow="Agent scope"
         title="Context Packs"
-        body="Temporary, understandable bundles of information the agent may work with."
+        body="Agents can read only from the active Pack. Agent Access controls WebMCP, read permission and allowed types."
         action={
           <Button onClick={onCreate} className="bg-cyan-300 text-slate-950">
             <Plus /> Create Pack
@@ -1062,22 +1068,20 @@ function PacksView({
       {snapshot.packs.length ? (
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           {snapshot.packs.map((pack) => {
-            const count = snapshot.items.filter(
-              (item) =>
-                (pack.spaceIds.includes(item.spaceId) ||
-                  pack.itemIds.includes(item.id)) &&
-                pack.allowedTypes.includes(item.type),
-            ).length;
+            const active = pack.id === activePack?.id;
+            const count = active
+              ? activeCounts.included
+              : snapshot.items.filter((item) => itemIsInPack(item, pack)).length;
             return (
               <article
                 key={pack.id}
-                className={`rounded-2xl border p-5 ${pack.id === activePack?.id ? 'border-cyan-300/25 bg-cyan-300/5' : 'border-white/8 bg-white/[0.025]'}`}
+                className={`rounded-2xl border p-5 ${active ? 'border-cyan-300/25 bg-cyan-300/5' : 'border-white/8 bg-white/[0.025]'}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="grid size-10 place-items-center rounded-xl bg-cyan-300/10 text-cyan-200">
                     <Boxes className="size-5" />
                   </div>
-                  {pack.id === activePack?.id && (
+                  {active && (
                     <Badge className="bg-cyan-300 text-slate-950">Active</Badge>
                   )}
                 </div>
@@ -1096,10 +1100,11 @@ function PacksView({
                   ))}
                 </div>
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="text-xs text-slate-500">
-                    {accessibleItemCount(count)}
-                  </span>
-                  {pack.id !== activePack?.id && (
+                  <div className="text-xs leading-5 text-slate-400">
+                    <p>{includedItemCount(count)}</p>
+                    <p>{active ? activeCounts.readable : 0} readable now</p>
+                  </div>
+                  {!active && (
                     <Button
                       size="sm"
                       variant="outline"
@@ -1281,7 +1286,7 @@ function SettingCard({
 function AgentRail({
   snapshot,
   activePack,
-  accessibleItems,
+  readableCount,
   supported,
   registered,
   onPermissions,
@@ -1292,7 +1297,7 @@ function AgentRail({
 }: {
   snapshot: WorkspaceSnapshot;
   activePack?: ContextPack;
-  accessibleItems: PersonalItem[];
+  readableCount: number;
   supported: boolean;
   registered: string[];
   onPermissions: (patch: Partial<AgentPermissions>) => Promise<void>;
@@ -1363,8 +1368,7 @@ function AgentRail({
           <div className="mt-1 flex justify-between text-xs">
             <span>{activePack?.name ?? 'None'}</span>
             <span className="font-mono text-[10px] text-slate-500">
-              {accessibleItems.length}{' '}
-              {accessibleItems.length === 1 ? 'item' : 'items'}
+              {readableCount} readable
             </span>
           </div>
         </div>
@@ -1771,6 +1775,14 @@ function ItemDialog({
   );
 }
 
+function packSelection(data: FormData) {
+  return {
+    spaceIds: data.getAll('spaceIds').map(String),
+    itemIds: data.getAll('itemIds').map(String),
+    allowedTypes: data.getAll('allowedTypes').map(String) as ItemType[],
+  };
+}
+
 function PackDialog({
   snapshot,
   onClose,
@@ -1781,6 +1793,10 @@ function PackDialog({
   onSaved: () => void;
 }) {
   const [error, setError] = useState<string>();
+  const [selection, setSelection] = useState<ReturnType<typeof packSelection>>();
+  const matches = selection
+    ? snapshot.items.filter((item) => itemIsInPack(item, selection))
+    : [];
   return (
     <Dialog
       title="Create Context Pack"
@@ -1790,6 +1806,13 @@ function PackDialog({
     >
       <form
         className="space-y-4"
+        onChange={(event) => {
+          if (
+            event.target instanceof HTMLInputElement &&
+            event.target.type === 'checkbox'
+          )
+            setSelection(packSelection(new FormData(event.currentTarget)));
+        }}
         onSubmit={async (event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
@@ -1798,11 +1821,7 @@ function PackDialog({
               {
                 name: String(data.get('name')),
                 description: String(data.get('description')),
-                spaceIds: data.getAll('spaceIds').map(String),
-                itemIds: data.getAll('itemIds').map(String),
-                allowedTypes: data
-                  .getAll('allowedTypes')
-                  .map(String) as ItemType[],
+                ...packSelection(data),
               },
               false,
             );
@@ -1827,6 +1846,11 @@ function PackDialog({
             maxLength={1000}
           />
         </Field>
+        <p className="text-xs leading-5 text-slate-300">
+          Selecting a Space includes all current and future items of the allowed
+          types in it. Individual selections add items from other Spaces and
+          never narrow a selected Space. Allowed types apply to both.
+        </p>
         <fieldset>
           <legend className="text-xs font-medium">Entire Spaces</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -1878,6 +1902,16 @@ function PackDialog({
             ))}
           </div>
         </fieldset>
+        <details className="text-xs leading-5 text-slate-300">
+          <summary className="cursor-pointer">
+            Preview · {includedItemCount(matches.length)}
+          </summary>
+          <ul className="mt-1 max-h-32 overflow-auto break-words">
+            {matches.map((item) => (
+              <li key={item.id}>{item.title}</li>
+            ))}
+          </ul>
+        </details>
         {error && <p className="text-xs text-rose-300">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>

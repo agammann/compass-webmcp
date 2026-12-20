@@ -8,7 +8,10 @@ export type PermissionCode =
   | 'TYPE_PERMISSION_DENIED'
   | 'ITEM_NOT_FOUND';
 
-export function itemIsInPack(item: PersonalItem, pack: ContextPack) {
+export function itemIsInPack(
+  item: PersonalItem,
+  pack: Pick<ContextPack, 'spaceIds' | 'itemIds' | 'allowedTypes'>,
+) {
   return (pack.spaceIds.includes(item.spaceId) || pack.itemIds.includes(item.id)) && pack.allowedTypes.includes(item.type);
 }
 
