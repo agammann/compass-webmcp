@@ -833,6 +833,13 @@ export async function exportWorkspace(): Promise<ExportBundle> {
     IMPORT_LIMIT
   )
     throw new Error('Workspace exceeds the 20 MB portable backup limit.');
+  const result = importBundleSchema.safeParse(bundle);
+  if (!result.success) {
+    const issue = result.error.issues[0]!;
+    throw new Error(
+      `Cannot back up ${issue.path.join('.')}: ${issue.message}. Keep your local workspace.`,
+    );
+  }
   return bundle;
 }
 

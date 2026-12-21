@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.10
+
+2026-12-21
+
+- Show Pack membership and current read access separately. Preview and create an inactive Atlas accessibility Pack, and explain manual use when WebMCP is unavailable.
+- Simplify tool filtering and clarify registration and read permissions in both public guides. Add a Notes toggle walkthrough.
+- Check the version 1 backup schema before download so an over-limit workspace cannot produce an unusable backup. Local records stay intact.
+- Include the semver 7.8.6 lockfile update.
+
 ## 1.1.9
 
 2026-12-14

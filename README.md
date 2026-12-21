@@ -6,7 +6,7 @@ Keep notes, tasks, bookmarks and code snippets in your browser. Choose exactly w
 
 In [Compass](https://compass-control-plane.alx21.chatgpt.site/), open **Agent Access** in the fresh Project Atlas example. Turn off **Notes** and the agent can read **15 of 21 items**. Turn it back on to restore access. All six notes stay in your workspace.
 
-Source release **1.1.9** supports this bounded v1 workspace with [upgrade and recovery guidance](docs/STABILITY.md), revalidated entry documents and matching source-delivery checks.
+Source release **1.1.10** supports this bounded v1 workspace with [upgrade and recovery guidance](docs/STABILITY.md), revalidated entry documents and matching source-delivery checks.
 
 ![Compass desktop workspace](docs/compass-desktop.png)
 
@@ -58,21 +58,21 @@ Pack and allowed-type changes use those live checks without rebuilding tool hand
 - Same-origin tabs observe committed database changes. An editor opened before another change refuses a stale save; reopen the item to use current content.
 - After updating Compass, refresh all open Compass tabs. Tabs still running older code can use older permission behavior until refreshed.
 - Export includes Spaces, items, Packs, relations and settings. Activity and undo history are local and are not included in backups.
-- Import accepts version 1 Compass JSON up to 20 MB, validates IDs and cross-references before replacement, and requires confirmation. Invalid files leave the existing workspace intact. Imported WebMCP access stays off until you re-enable it.
+- Version 1 backups support up to 200 Spaces, 5,000 items, 200 Packs and 5,000 relations. Import accepts version 1 Compass JSON up to 20 MB, validates IDs and cross-references before replacement, and requires confirmation. Invalid files leave the existing workspace intact. Imported WebMCP access stays off until you re-enable it.
 - Resetting the sample and clearing data require confirmation. Export first. Local storage is not encrypted, and browser eviction or private-mode cleanup can remove it.
 
 ## Run locally
 
 Use Node.js 24 and pnpm 11.19.0.
 
-For the reproducible source release, download `compass_1.1.9_source.zip` and its checksums from the [1.1.9 release](https://github.com/agammann/compass-webmcp/releases/tag/v1.1.9). Verify SHA256 before unpacking: PowerShell `Get-FileHash compass_1.1.9_source.zip -Algorithm SHA256`, or Linux `sha256sum -c SHA256SUMS`. Enter the extracted `compass-1.1.9` directory, run `pnpm install --frozen-lockfile`, then `pnpm dev`. The ZIP includes the MIT license and the frozen lockfile. The hosted app has its own deployment acceptance check; a source release alone does not verify the public deployment.
+For the reproducible source release, download `compass_1.1.10_source.zip` and its checksums from the [1.1.10 release](https://github.com/agammann/compass-webmcp/releases/tag/v1.1.10). Verify SHA256 before unpacking: PowerShell `Get-FileHash compass_1.1.10_source.zip -Algorithm SHA256`, or Linux `sha256sum -c SHA256SUMS`. Enter the extracted `compass-1.1.10` directory, run `pnpm install --frozen-lockfile`, then `pnpm dev`. The ZIP includes the MIT license and the frozen lockfile. The hosted app has its own deployment acceptance check; a source release alone does not verify the public deployment.
 
 To work from the matching source tag:
 
 ```sh
 git clone https://github.com/agammann/compass-webmcp.git
 cd compass-webmcp
-git checkout v1.1.9
+git checkout v1.1.10
 pnpm install --frozen-lockfile
 pnpm dev
 ```

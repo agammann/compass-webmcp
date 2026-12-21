@@ -419,6 +419,21 @@ describe('data integrity regressions', () => {
       true,
     );
   });
+  it('does not offer an unrestorable backup above the Space limit', async () => {
+    await loadDemoWorkspace();
+    const { spaces } = await getSnapshot();
+    await db.spaces.bulkAdd(
+      Array.from({ length: 200 - spaces.length }, (_, i) => ({
+        ...spaces[0]!,
+        id: `extra-${i}`,
+      })),
+    );
+    expect((await exportWorkspace()).spaces).toHaveLength(200);
+    await db.spaces.add({ ...spaces[0]!, id: 'one-more' });
+    await expect(exportWorkspace()).rejects.toThrow(/spaces/i);
+    expect(await db.spaces.count()).toBe(201);
+  });
+
   it('round-trips valid content while disabling imported agent access and clearing history', async () => {
     await loadDemoWorkspace();
     const bundle = await exportWorkspace();
