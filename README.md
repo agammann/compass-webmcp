@@ -4,6 +4,8 @@
 
 Keep notes, tasks, bookmarks and code snippets in your browser. Choose exactly which Spaces or individual items an agent can use through a Context Pack. Compass works manually in a normal browser; a browser with page-side WebMCP support can also search and change the same saved workspace through ten tools.
 
+In [Compass](https://compass-control-plane.alx21.chatgpt.site/), open **Agent Access** in the fresh Project Atlas example. Turn off **Note** and the agent can read **15 of 21 items**. Turn it back on to restore access. All six notes stay in your workspace.
+
 Source release **1.1.9** supports this bounded v1 workspace with [upgrade and recovery guidance](docs/STABILITY.md), revalidated entry documents and matching source-delivery checks.
 
 ![Compass desktop workspace](docs/compass-desktop.png)
