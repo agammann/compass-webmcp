@@ -1479,16 +1479,18 @@ function ItemDialog({
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const tagText = String(data.get('tags'));
     const type = item?.type ?? (String(data.get('type')) as ItemType);
     const input = {
       type,
       spaceId: String(data.get('spaceId')),
       title: String(data.get('title')),
       body: String(data.get('body')),
-      tags: String(data.get('tags'))
-        .split(',')
-        .map((tag) => tag.trim())
-        .filter(Boolean),
+      // Tool and backup tags can themselves contain commas.
+      tags:
+        item && tagText === item.tags.join(', ')
+          ? item.tags
+          : tagText.split(',').map((tag) => tag.trim()).filter(Boolean),
       dueDate: String(data.get('dueDate') || '') || undefined,
       priority: String(data.get('priority') || '') as
         | 'low'

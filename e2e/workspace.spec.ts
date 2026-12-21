@@ -472,7 +472,7 @@ test('ten simulated WebMCP tools change visible state, then retained write is de
       spaceId: 'space-atlas',
       title: 'Browser tool task',
       body: 'Visible task',
-      tags: [],
+      tags: ['Atlas, phase one'],
     });
     results.push(created);
     const item = created.item as { id: string };
@@ -511,6 +511,14 @@ test('ten simulated WebMCP tools change visible state, then retained write is de
   await expect(
     page.getByRole('heading', { name: 'Browser tool task', exact: true }),
   ).toBeVisible();
+  await openItem(page, 'Browser tool task');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Edit', exact: true }).click();
+  await dialog.getByLabel('Title', { exact: true }).fill('Renamed task');
+  await dialog.getByRole('button', { name: 'Save item' }).click();
+  await openItem(page, 'Renamed task');
+  await expect(dialog.getByText('Atlas, phase one', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Close dialog' }).click();
   await nav(page, 'Activity');
   const packRow = page
     .locator('div')
