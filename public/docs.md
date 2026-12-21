@@ -24,7 +24,7 @@ Read tools: `get_active_context`, `list_spaces`, `search_personal_context`, `get
 
 Write tools: `create_personal_item`, `update_personal_item`, `complete_task`, `link_personal_items`, and `create_context_pack`.
 
-Every handler validates its input and repeats the current Context Pack, read/write, and item-type permission checks. Stored content is returned as untrusted data. Permission changes abort the previous registration lifecycle and rebuild the exposed tool set.
+Every handler validates its input and repeats the current Context Pack, read/write, and item-type permission checks. Stored content is returned as untrusted data. Compass refreshes tool registration when WebMCP, read access, or write access changes. Changes to the active Pack or allowed item types take effect without re-registering tools. While WebMCP is enabled, `get_active_context` remains available even with read access off.
 
 ## When an agent should use Compass
 

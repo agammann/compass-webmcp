@@ -819,11 +819,7 @@ async function waitForModelContext(
 
 export function exposedToolInfo(settings?: AppSettings) {
   if (!settings?.permissions.webmcpEnabled) return [];
-  return TOOL_INFO.filter(([, mode]) =>
-    mode === 'read'
-      ? settings.permissions.readEnabled || mode === 'read'
-      : settings.permissions.writeEnabled,
-  ).filter(
+  return TOOL_INFO.filter(
     ([name, mode]) =>
       name === 'get_active_context' ||
       (mode === 'read'

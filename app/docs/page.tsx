@@ -96,12 +96,12 @@ export default function DocsPage() {
           Safety properties
         </h2>
         <p className="mt-3">
-          Tool schemas reject unknown fields. Stored personal content is
-          returned as untrusted data, not instructions. Read and write tools
-          unregister when their visible permission switch is disabled, while
-          every handler repeats the same authorization check to protect against
-          stale or in-flight calls. Creating a Context Pack never activates it;
-          activation remains a human-only action.
+          Tool schemas reject unknown fields. Handlers return stored personal
+          content as untrusted data and check live permissions on each call.
+          Turning off read access removes all read tools except{' '}
+          <code>get_active_context</code>, which stays available while WebMCP is
+          enabled. Turning off write access removes all write tools. Only a
+          person can activate a new Context Pack.
         </p>
       </section>
       <section>
