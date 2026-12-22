@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.11
+
+2026-12-22
+
+- Editing an item now keeps a tag that contains a comma intact when the tag field is unchanged.
+
 ## 1.1.10
 
 2026-12-21
