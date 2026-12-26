@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import type { ExportBundle } from '../lib/context-types';
 import { readFile } from 'node:fs/promises';
 
 test.use({ viewport: { width: 1440, height: 1000 } });
@@ -239,6 +240,51 @@ test('downloaded backup restores content; bad import and canceled reset preserve
   await expect(
     page.getByRole('switch', { name: 'WebMCP enabled' }),
   ).not.toBeChecked();
+});
+
+test('editing imported tags preserves commas, line breaks and order', async ({ page }) => {
+  const backup = async (): Promise<ExportBundle> => {
+    await nav(page, 'Settings');
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export workspace' }).click();
+    const path = await (await download).path();
+    return JSON.parse(await readFile(path, 'utf8'));
+  };
+  const note = (data: ExportBundle) =>
+    data.items.find((item) => item.id === 'note-readiness')!;
+  await ready(page);
+  const data = await backup();
+  const tags = ['first', 'east,south', 'first', 'line\nbreak'];
+  note(data).tags = tags;
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'tags.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Import backup' }).click();
+  await expect(dialog).toBeHidden();
+  await page.reload();
+
+  const edit = async (title: string) => {
+    await openItem(page, title);
+    await dialog.getByRole('button', { name: 'Edit', exact: true }).click();
+  };
+  const save = async () => {
+    await dialog.getByRole('button', { name: 'Save item' }).click();
+    await expect(dialog).toBeHidden();
+    await page.reload();
+    return note(await backup()).tags;
+  };
+  await edit(note(data).title);
+  await dialog.getByLabel('Title', { exact: true }).fill('Renamed note');
+  expect(await save()).toEqual(tags);
+
+  await nav(page, 'Dashboard');
+  await edit('Renamed note');
+  await dialog.getByRole('button', { name: 'Remove tag first' }).first().click();
+  await dialog.getByLabel('Add tags').fill(' north, , west ');
+  expect(await save()).toEqual([...tags.slice(1), 'north', 'west']);
 });
 
 test('same-origin tabs update and stale editors cannot overwrite newer content', async ({
