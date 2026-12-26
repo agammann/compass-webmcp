@@ -5,6 +5,7 @@ import {
   cloneElement,
   isValidElement,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -826,7 +827,7 @@ function Dashboard({
         <Metric label="Agent actions" value={actionsToday} detail="Today" />
       </div>
       <div className="mt-7">
-        <h2 className="text-sm font-semibold">
+        <h2 className="wrap-anywhere text-sm font-semibold">
           {query ? `Results for “${query}”` : 'Current workspace'}
         </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -2210,7 +2211,8 @@ function Dialog({
   wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Close while the dialog is still attached so focus returns to its opener.
+  useLayoutEffect(() => {
     const element = ref.current;
     element?.showModal();
     return () => element?.close();

@@ -41,6 +41,31 @@ const openItem = (page: Page, title: string) =>
     .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
     .click();
 
+test('long filenames wrap in narrow search results', async ({ page }) => {
+  await ready(page);
+  const query = 'ProjectAtlas_LaunchReadiness_ExecutiveSummary_2026Q4_FinalReview.pdf';
+  await page.getByLabel('Search your context').fill(query);
+  await expect(page.getByRole('heading', { name: `Results for “${query}”` })).toBeVisible();
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test('closing an item returns keyboard focus to the original card', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  const card = page.getByRole('button', { name: /Launch Readiness/ });
+  await card.focus();
+  for (const key of ['Escape', 'Enter']) {
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Close dialog' })).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(card).toBeFocused();
+  }
+});
+
 test('entry documents require private revalidation and reference available client assets', async ({ request }) => {
   const assets = new Set<string>();
   const checkPolicy = (policy: string | undefined) => {
