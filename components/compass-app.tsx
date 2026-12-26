@@ -1463,6 +1463,7 @@ function ItemDialog({
   onSaved: (message: string) => void;
 }) {
   const [editing, setEditing] = useState(!item);
+  const [keptTags, setKeptTags] = useState<string[]>();
   const [linking, setLinking] = useState(false);
   const [targetId, setTargetId] = useState('');
   const [relationType, setRelationType] = useState<
@@ -1486,11 +1487,10 @@ function ItemDialog({
       spaceId: String(data.get('spaceId')),
       title: String(data.get('title')),
       body: String(data.get('body')),
-      // Tool and backup tags can themselves contain commas.
-      tags:
-        item && tagText === item.tags.join(', ')
-          ? item.tags
-          : tagText.split(',').map((tag) => tag.trim()).filter(Boolean),
+      tags: [
+        ...(keptTags ?? []),
+        ...tagText.split(',').map((tag) => tag.trim()).filter(Boolean),
+      ],
       dueDate: String(data.get('dueDate') || '') || undefined,
       priority: String(data.get('priority') || '') as
         | 'low'
@@ -1599,10 +1599,30 @@ function ItemDialog({
               className="control"
             />
           </Field>
-          <Field label="Tags">
+          {keptTags && keptTags.length > 0 && (
+            <div className="flex flex-wrap gap-2 sm:col-span-2">
+              {keptTags.map((tag, index) => (
+                <Button
+                  key={index}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Remove tag ${tag}`}
+                  className="h-auto max-w-full py-1"
+                  onClick={() =>
+                    setKeptTags(keptTags.filter((_, i) => i !== index))
+                  }
+                >
+                  <span className="break-all whitespace-pre-wrap">{tag}</span>
+                  <X />
+                </Button>
+              ))}
+            </div>
+          )}
+          <Field label={keptTags ? 'Add tags' : 'Tags'}>
             <Input
               name="tags"
-              defaultValue={item?.tags.join(', ')}
+              defaultValue={keptTags ? '' : item?.tags.join(', ')}
               placeholder="launch, blocker"
             />
           </Field>
@@ -1764,7 +1784,12 @@ function ItemDialog({
               <Link2 /> Link item
             </Button>
             <Button
-              onClick={() => setEditing(true)}
+              onClick={() => {
+                // Keep the whole list in order if a text input would lose tag boundaries or line breaks.
+                if (item?.tags.some((tag) => /[,\r\n]/.test(tag)))
+                  setKeptTags(item.tags);
+                setEditing(true);
+              }}
               className="bg-cyan-300 text-slate-950"
             >
               <Pencil /> Edit
