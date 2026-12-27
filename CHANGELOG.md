@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.12
+
+- Preserve commas and line breaks in imported tags. Keep long searches visible and return focus after closing details.
+
 ## 1.1.11
 
 2026-12-22
